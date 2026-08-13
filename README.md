@@ -4,7 +4,7 @@ An internal tool for exploring how developers, projects, technologies, repositor
 and issues connect across an engineering org. Built on CognoDB (a managed graph
 database) via the official Neo4j driver, with a Next.js app on top.
 
-Live demo: _add link after deploying_
+Live demo: [(https://congo-db.vercel.app/)]
 Screen recording: docs\screen-recording.mp4
 
 ## The problem
