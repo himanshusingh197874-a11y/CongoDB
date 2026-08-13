@@ -1,12 +1,10 @@
 export function initials(name: string) {
-  return (
-    name
-      .split(" ")
-      .filter((w) => /^[A-Z]/.test(w))
-      .slice(0, 2)
-      .map((w) => w[0])
-      .join("") || name[0]
-  );
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
 }
 
 export function Avatar({ name, highlight = false }: { name: string; highlight?: boolean }) {

@@ -46,8 +46,3 @@ export interface WorkedOnProject extends Project {
   role: string;
   current: boolean;
 }
-
-export interface RankedExpert extends Developer {
-  matchedTechnologies: string[];
-  score: number;
-}

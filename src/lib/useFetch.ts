@@ -3,40 +3,40 @@
 import { useEffect, useState } from "react";
 
 interface FetchState<T> {
-  url: string | null;
+  key: string;
   data: T | null;
   error: string | null;
 }
 
-export function useFetch<T>(url: string | null) {
-  const [state, setState] = useState<FetchState<T>>({ url: null, data: null, error: null });
+export function useFetch<T>(url: string) {
+  const [state, setState] = useState<FetchState<T>>({ key: "", data: null, error: null });
   const [attempt, setAttempt] = useState(0);
+  const key = `${attempt}:${url}`;
 
   useEffect(() => {
-    if (!url) return;
-    let cancelled = false;
+    const controller = new AbortController();
 
-    fetch(url)
+    fetch(url, { signal: controller.signal })
       .then(async (res) => {
         const body = await res.json();
-        if (cancelled) return;
         if (!res.ok) {
-          setState({ url, data: null, error: body.error ?? "Something went wrong." });
+          setState({ key, data: null, error: body.error ?? "Something went wrong." });
           return;
         }
-        setState({ url, data: body, error: null });
+        setState({ key, data: body, error: null });
       })
-      .catch(() => {
-        if (!cancelled) setState({ url, data: null, error: "Couldn't reach the server. Check your connection." });
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setState({ key, data: null, error: "Couldn't reach the server. Check your connection." });
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [url, attempt]);
+  }, [url, key]);
 
-  // haven't received a response for the current url yet
-  const loading = state.url !== url;
+  // haven't received a response for the current url/attempt yet
+  const loading = state.key !== key;
 
   return {
     data: loading ? null : state.data,
