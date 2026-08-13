@@ -2,9 +2,11 @@
 
 import { use } from "react";
 import Link from "next/link";
+import { Cpu, FolderGit2, Bug } from "lucide-react";
 import { useFetch } from "@/lib/useFetch";
 import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
 import { SeverityBadge, StatusBadge } from "@/components/Badges";
+import { GraphLinkButton } from "@/components/GraphLinkButton";
 import type { Issue, Project, Repository, Technology } from "@/types/graph";
 
 interface ProjectDetail {
@@ -29,29 +31,27 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold text-gray-900">{project.name}</h1>
+            <h1 className="text-xl font-semibold text-slate-900">{project.name}</h1>
             <StatusBadge status={project.status} />
           </div>
-          <p className="mt-1 text-sm text-gray-500">{project.description}</p>
+          <p className="mt-1 text-sm text-slate-500">{project.description}</p>
         </div>
-        <Link
-          href={`/graph/Project/${project.id}`}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-        >
-          View graph
-        </Link>
+        <GraphLinkButton entityType="Project" id={project.id} />
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <section>
-          <h2 className="text-sm font-semibold text-gray-900">Technologies</h2>
+          <div className="flex items-center gap-2">
+            <Cpu className="h-4 w-4 text-slate-400" />
+            <h2 className="text-sm font-semibold text-slate-900">Technologies</h2>
+          </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {technologies.length === 0 && <EmptyState title="No technologies recorded" />}
             {technologies.map((t) => (
               <Link
                 key={t.id}
                 href={`/impact/${t.id}`}
-                className="rounded-full border border-gray-300 bg-white px-3 py-1 text-xs text-gray-700 hover:bg-gray-50"
+                className="rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-xs text-slate-700 shadow-sm transition-colors hover:border-violet-300 hover:text-violet-700"
               >
                 {t.name}
               </Link>
@@ -60,8 +60,11 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         </section>
 
         <section>
-          <h2 className="text-sm font-semibold text-gray-900">Repositories</h2>
-          <div className="mt-3 divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+          <div className="flex items-center gap-2">
+            <FolderGit2 className="h-4 w-4 text-slate-400" />
+            <h2 className="text-sm font-semibold text-slate-900">Repositories</h2>
+          </div>
+          <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
             {repositories.length === 0 && (
               <div className="p-6">
                 <EmptyState title="No repositories recorded" />
@@ -73,10 +76,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 href={r.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between px-4 py-3 hover:bg-gray-50"
+                className="flex items-center justify-between px-4 py-3 transition-colors hover:bg-slate-50"
               >
-                <p className="text-sm font-medium text-gray-900">{r.name}</p>
-                <span className="text-xs text-gray-400">{r.language}</span>
+                <p className="font-mono text-sm font-medium text-slate-900">{r.name}</p>
+                <span className="text-xs text-slate-400">{r.language}</span>
               </a>
             ))}
           </div>
@@ -84,18 +87,21 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       </div>
 
       <section>
-        <h2 className="text-sm font-semibold text-gray-900">Issues</h2>
-        <div className="mt-3 divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+        <div className="flex items-center gap-2">
+          <Bug className="h-4 w-4 text-slate-400" />
+          <h2 className="text-sm font-semibold text-slate-900">Issues</h2>
+        </div>
+        <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
           {issues.length === 0 && (
             <div className="p-6">
               <EmptyState title="No issues recorded" />
             </div>
           )}
           {issues.map((i) => (
-            <Link key={i.id} href={`/issues/${i.id}`} className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-gray-50">
+            <Link key={i.id} href={`/issues/${i.id}`} className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-slate-50">
               <div>
-                <p className="text-sm font-medium text-gray-900">{i.title}</p>
-                <p className="text-xs text-gray-500">reported {i.reportedAt}</p>
+                <p className="text-sm font-medium text-slate-900">{i.title}</p>
+                <p className="text-xs text-slate-500">reported {i.reportedAt}</p>
               </div>
               <div className="flex items-center gap-2">
                 <StatusBadge status={i.status} />

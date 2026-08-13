@@ -2,9 +2,11 @@
 
 import { use } from "react";
 import Link from "next/link";
+import { Cpu, FolderKanban } from "lucide-react";
 import { useFetch } from "@/lib/useFetch";
 import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
 import { StatusBadge } from "@/components/Badges";
+import { GraphLinkButton } from "@/components/GraphLinkButton";
 import type { Developer, KnownTechnology, WorkedOnProject } from "@/types/graph";
 
 interface DeveloperDetail {
@@ -27,23 +29,21 @@ export default function DeveloperDetailPage({ params }: { params: Promise<{ id: 
     <div className="space-y-6">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">{developer.name}</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="text-xl font-semibold text-slate-900">{developer.name}</h1>
+          <p className="mt-1 text-sm text-slate-500">
             {developer.role} &middot; {developer.experienceYears} years experience
           </p>
         </div>
-        <Link
-          href={`/graph/Developer/${developer.id}`}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-        >
-          View graph
-        </Link>
+        <GraphLinkButton entityType="Developer" id={developer.id} />
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <section>
-          <h2 className="text-sm font-semibold text-gray-900">Known technologies</h2>
-          <div className="mt-3 divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+          <div className="flex items-center gap-2">
+            <Cpu className="h-4 w-4 text-slate-400" />
+            <h2 className="text-sm font-semibold text-slate-900">Known technologies</h2>
+          </div>
+          <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
             {technologies.length === 0 && (
               <div className="p-6">
                 <EmptyState title="No technologies recorded" />
@@ -52,11 +52,11 @@ export default function DeveloperDetailPage({ params }: { params: Promise<{ id: 
             {technologies.map((t) => (
               <div key={t.id} className="flex items-center justify-between px-4 py-3">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{t.name}</p>
-                  <p className="text-xs text-gray-500">{t.category}</p>
+                  <p className="text-sm font-medium text-slate-900">{t.name}</p>
+                  <p className="text-xs text-slate-500">{t.category}</p>
                 </div>
-                <span className="text-xs text-gray-400">
-                  proficiency {t.proficiency}/5 &middot; {t.yearsExperience} yrs
+                <span className="font-mono text-xs text-slate-400">
+                  {t.proficiency}/5 &middot; {t.yearsExperience} yrs
                 </span>
               </div>
             ))}
@@ -64,18 +64,21 @@ export default function DeveloperDetailPage({ params }: { params: Promise<{ id: 
         </section>
 
         <section>
-          <h2 className="text-sm font-semibold text-gray-900">Projects</h2>
-          <div className="mt-3 divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+          <div className="flex items-center gap-2">
+            <FolderKanban className="h-4 w-4 text-slate-400" />
+            <h2 className="text-sm font-semibold text-slate-900">Projects</h2>
+          </div>
+          <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
             {projects.length === 0 && (
               <div className="p-6">
                 <EmptyState title="No projects recorded" />
               </div>
             )}
             {projects.map((p) => (
-              <Link key={p.id} href={`/projects/${p.id}`} className="flex items-center justify-between px-4 py-3 hover:bg-gray-50">
+              <Link key={p.id} href={`/projects/${p.id}`} className="flex items-center justify-between px-4 py-3 transition-colors hover:bg-slate-50">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{p.name}</p>
-                  <p className="text-xs text-gray-500">{p.role}</p>
+                  <p className="text-sm font-medium text-slate-900">{p.name}</p>
+                  <p className="text-xs text-slate-500">{p.role}</p>
                 </div>
                 {p.current && <StatusBadge status="ACTIVE" />}
               </Link>
