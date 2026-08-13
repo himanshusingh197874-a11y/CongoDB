@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Search, Waypoints } from "lucide-react";
+import { ENTITY_TYPES } from "@/lib/entityTypes";
 
 const links = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -42,6 +43,25 @@ export function Sidebar() {
           );
         })}
       </nav>
+
+      <div className="mt-6 px-3">
+        <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Browse</p>
+        <nav className="mt-2 flex flex-col gap-1">
+          {ENTITY_TYPES.map((entity) => {
+            const Icon = entity.icon;
+            return (
+              <Link
+                key={entity.key}
+                href={`/explorer?type=${entity.key}`}
+                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 transition-colors hover:bg-slate-800/60 hover:text-slate-200"
+              >
+                <Icon className="h-4 w-4 text-slate-500" />
+                {entity.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
 
       <div className="mt-auto px-5 py-4 text-xs text-slate-500">Backed by CognoDB</div>
     </aside>

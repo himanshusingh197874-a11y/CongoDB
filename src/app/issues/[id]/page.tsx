@@ -6,6 +6,8 @@ import { UserSearch } from "lucide-react";
 import { useFetch } from "@/lib/useFetch";
 import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
 import { SeverityBadge, StatusBadge } from "@/components/Badges";
+import { Avatar } from "@/components/Avatar";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import type { Issue, Project } from "@/types/graph";
 import type { RankedExpert } from "@/lib/queries/experts";
 
@@ -13,15 +15,6 @@ interface ExpertDiscoveryResult {
   issue: Issue;
   project: Project;
   experts: RankedExpert[];
-}
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter((w) => /^[A-Z]/.test(w))
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("") || name[0];
 }
 
 export default function IssueDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -37,7 +30,14 @@ export default function IssueDetailPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="space-y-6">
       <div>
-        <div className="flex flex-wrap items-center gap-2">
+        <Breadcrumbs
+          items={[
+            { label: "Explorer", href: "/explorer?type=issues" },
+            { label: project.name, href: `/projects/${project.id}` },
+            { label: issue.title },
+          ]}
+        />
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           <h1 className="text-xl font-semibold text-slate-900">{issue.title}</h1>
           <StatusBadge status={issue.status} />
           <SeverityBadge severity={issue.severity} />
@@ -77,13 +77,7 @@ export default function IssueDetailPage({ params }: { params: Promise<{ id: stri
                 href={`/developers/${expert.id}`}
                 className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50"
               >
-                <div
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                    i === 0 ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-600"
-                  }`}
-                >
-                  {initials(expert.name)}
-                </div>
+                <Avatar name={expert.name} highlight={i === 0} />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-slate-900">{expert.name}</p>
                   <p className="truncate text-xs text-slate-500">

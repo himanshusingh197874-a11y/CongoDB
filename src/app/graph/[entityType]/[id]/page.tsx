@@ -7,6 +7,8 @@ import { ReactFlow, Background, Controls, type Node as FlowNode, type Edge as Fl
 import "@xyflow/react/dist/style.css";
 import { useFetch } from "@/lib/useFetch";
 import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { nodeLabelDetailHref } from "@/lib/entityTypes";
 import type { Neighborhood } from "@/lib/queries/graph";
 
 const LABEL_COLORS: Record<string, string> = {
@@ -16,6 +18,12 @@ const LABEL_COLORS: Record<string, string> = {
   Repository: "#d97706",
   Issue: "#dc2626",
 };
+
+// nodes-per-ring before we start a new, wider ring — keeps high-degree nodes
+// (e.g. a technology used by 8+ projects) from cramming into one crowded circle
+const RING_CAPACITY = 8;
+const BASE_RADIUS = 210;
+const RING_STEP = 170;
 
 function nodeStyle(label: string, isCenter: boolean): CSSProperties {
   return {
@@ -34,8 +42,12 @@ function nodeStyle(label: string, isCenter: boolean): CSSProperties {
 }
 
 function layout(neighborhood: Neighborhood): { nodes: FlowNode[]; edges: FlowEdge[] } {
-  const others = neighborhood.nodes.filter((n) => n.id !== neighborhood.center.id);
-  const radius = 220;
+  // group same-type neighbors together so the graph reads as clusters of
+  // color rather than a random scatter, then ring them so a high-degree
+  // node doesn't cram everything into one crowded circle
+  const others = neighborhood.nodes
+    .filter((n) => n.id !== neighborhood.center.id)
+    .sort((a, b) => a.label.localeCompare(b.label) || a.name.localeCompare(b.name));
 
   const nodes: FlowNode[] = [
     {
@@ -45,7 +57,11 @@ function layout(neighborhood: Neighborhood): { nodes: FlowNode[]; edges: FlowEdg
       style: nodeStyle(neighborhood.center.label, true),
     },
     ...others.map((n, i) => {
-      const angle = (2 * Math.PI * i) / Math.max(others.length, 1);
+      const ring = Math.floor(i / RING_CAPACITY);
+      const posInRing = i % RING_CAPACITY;
+      const countInRing = Math.min(RING_CAPACITY, others.length - ring * RING_CAPACITY);
+      const angle = (2 * Math.PI * posInRing) / countInRing;
+      const radius = BASE_RADIUS + ring * RING_STEP;
       return {
         id: n.id,
         position: { x: radius * Math.cos(angle), y: radius * Math.sin(angle) },
@@ -77,13 +93,24 @@ export default function GraphViewPage({ params }: { params: Promise<{ entityType
   if (error) return <ErrorState message={error} onRetry={retry} />;
   if (!data || !flow) return null;
 
+  const backHref = nodeLabelDetailHref(data.center.label, data.center.id);
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Waypoints className="h-5 w-5 text-violet-600" />
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">{data.center.name}</h1>
-          <p className="text-sm text-slate-500">Direct relationships for this {data.center.label.toLowerCase()}</p>
+      <div>
+        <Breadcrumbs
+          items={[
+            { label: "Explorer", href: "/explorer" },
+            ...(backHref ? [{ label: data.center.name, href: backHref }] : []),
+            { label: "Graph" },
+          ]}
+        />
+        <div className="mt-2 flex items-center gap-2">
+          <Waypoints className="h-5 w-5 text-violet-600" />
+          <div>
+            <h1 className="text-xl font-semibold text-slate-900">{data.center.name}</h1>
+            <p className="text-sm text-slate-500">Direct relationships for this {data.center.label.toLowerCase()}</p>
+          </div>
         </div>
       </div>
 

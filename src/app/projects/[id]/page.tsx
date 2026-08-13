@@ -7,6 +7,7 @@ import { useFetch } from "@/lib/useFetch";
 import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
 import { SeverityBadge, StatusBadge } from "@/components/Badges";
 import { GraphLinkButton } from "@/components/GraphLinkButton";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import type { Issue, Project, Repository, Technology } from "@/types/graph";
 
 interface ProjectDetail {
@@ -28,15 +29,18 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold text-slate-900">{project.name}</h1>
-            <StatusBadge status={project.status} />
+      <div>
+        <Breadcrumbs items={[{ label: "Explorer", href: "/explorer?type=projects" }, { label: project.name }]} />
+        <div className="mt-2 flex items-start justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-semibold text-slate-900">{project.name}</h1>
+              <StatusBadge status={project.status} />
+            </div>
+            <p className="mt-1 text-sm text-slate-500">{project.description}</p>
           </div>
-          <p className="mt-1 text-sm text-slate-500">{project.description}</p>
+          <GraphLinkButton entityType="Project" id={project.id} />
         </div>
-        <GraphLinkButton entityType="Project" id={project.id} />
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">

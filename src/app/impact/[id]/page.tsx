@@ -6,6 +6,7 @@ import { useFetch } from "@/lib/useFetch";
 import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
 import { SeverityBadge } from "@/components/Badges";
 import { GraphLinkButton } from "@/components/GraphLinkButton";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import type { TechnologyImpact } from "@/lib/queries/impact";
 
 export default function ImpactPage({ params }: { params: Promise<{ id: string }> }) {
@@ -20,12 +21,15 @@ export default function ImpactPage({ params }: { params: Promise<{ id: string }>
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="font-mono text-xl font-semibold text-slate-900">{technology.name}</h1>
-          <p className="mt-1 text-sm text-slate-500">{technology.category} &middot; impact analysis</p>
+      <div>
+        <Breadcrumbs items={[{ label: "Explorer", href: "/explorer?type=technologies" }, { label: technology.name }]} />
+        <div className="mt-2 flex items-start justify-between">
+          <div>
+            <h1 className="font-mono text-xl font-semibold text-slate-900">{technology.name}</h1>
+            <p className="mt-1 text-sm text-slate-500">{technology.category} &middot; impact analysis</p>
+          </div>
+          <GraphLinkButton entityType="Technology" id={technology.id} />
         </div>
-        <GraphLinkButton entityType="Technology" id={technology.id} />
       </div>
 
       {projects.length === 0 ? (

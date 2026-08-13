@@ -1,32 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { Search, Users, FolderKanban, Cpu, Bug } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Search } from "lucide-react";
 import { useFetch } from "@/lib/useFetch";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
 import { SeverityBadge, StatusBadge } from "@/components/Badges";
+import { Avatar } from "@/components/Avatar";
+import { ENTITY_TYPES, entityDetailHref, type EntityKind } from "@/lib/entityTypes";
 import type { Developer, Project, Technology } from "@/types/graph";
 import type { IssueListItem } from "@/lib/queries/issues";
 
-type EntityKind = "developers" | "projects" | "technologies" | "issues";
-
-const TABS: { key: EntityKind; label: string; icon: typeof Users }[] = [
-  { key: "developers", label: "Developers", icon: Users },
-  { key: "projects", label: "Projects", icon: FolderKanban },
-  { key: "technologies", label: "Technologies", icon: Cpu },
-  { key: "issues", label: "Issues", icon: Bug },
-];
-
-function detailHref(kind: EntityKind, id: string) {
-  if (kind === "technologies") return `/impact/${id}`;
-  if (kind === "issues") return `/issues/${id}`;
-  return `/${kind}/${id}`;
+function isEntityKind(value: string | null): value is EntityKind {
+  return ENTITY_TYPES.some((e) => e.key === value);
 }
 
-export default function ExplorerPage() {
-  const [kind, setKind] = useState<EntityKind>("developers");
+function ExplorerContent() {
+  const searchParams = useSearchParams();
+  const typeParam = searchParams.get("type");
+  const [kind, setKind] = useState<EntityKind>(isEntityKind(typeParam) ? typeParam : "developers");
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 250);
 
@@ -42,7 +36,7 @@ export default function ExplorerPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
-          {TABS.map((tab) => {
+          {ENTITY_TYPES.map((tab) => {
             const Icon = tab.icon;
             const active = kind === tab.key;
             return (
@@ -84,8 +78,9 @@ export default function ExplorerPage() {
         <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
           {kind === "developers" &&
             (data as Developer[]).map((d) => (
-              <Link key={d.id} href={detailHref(kind, d.id)} className="flex items-center justify-between px-4 py-3 transition-colors hover:bg-slate-50">
-                <div>
+              <Link key={d.id} href={entityDetailHref(kind, d.id)} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50">
+                <Avatar name={d.name} />
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-slate-900">{d.name}</p>
                   <p className="text-xs text-slate-500">{d.role}</p>
                 </div>
@@ -95,7 +90,7 @@ export default function ExplorerPage() {
 
           {kind === "projects" &&
             (data as Project[]).map((p) => (
-              <Link key={p.id} href={detailHref(kind, p.id)} className="flex items-center justify-between px-4 py-3 transition-colors hover:bg-slate-50">
+              <Link key={p.id} href={entityDetailHref(kind, p.id)} className="flex items-center justify-between px-4 py-3 transition-colors hover:bg-slate-50">
                 <div>
                   <p className="text-sm font-medium text-slate-900">{p.name}</p>
                   <p className="text-xs text-slate-500">{p.description}</p>
@@ -106,7 +101,7 @@ export default function ExplorerPage() {
 
           {kind === "technologies" &&
             (data as Technology[]).map((t) => (
-              <Link key={t.id} href={detailHref(kind, t.id)} className="flex items-center justify-between px-4 py-3 transition-colors hover:bg-slate-50">
+              <Link key={t.id} href={entityDetailHref(kind, t.id)} className="flex items-center justify-between px-4 py-3 transition-colors hover:bg-slate-50">
                 <p className="text-sm font-medium text-slate-900">{t.name}</p>
                 <span className="font-mono text-xs text-slate-400">{t.category}</span>
               </Link>
@@ -114,7 +109,7 @@ export default function ExplorerPage() {
 
           {kind === "issues" &&
             (data as IssueListItem[]).map((i) => (
-              <Link key={i.id} href={detailHref(kind, i.id)} className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-slate-50">
+              <Link key={i.id} href={entityDetailHref(kind, i.id)} className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-slate-50">
                 <div>
                   <p className="text-sm font-medium text-slate-900">{i.title}</p>
                   <p className="text-xs text-slate-500">{i.projectName}</p>
@@ -128,5 +123,13 @@ export default function ExplorerPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ExplorerPage() {
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <ExplorerContent />
+    </Suspense>
   );
 }

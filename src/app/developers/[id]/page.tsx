@@ -7,6 +7,8 @@ import { useFetch } from "@/lib/useFetch";
 import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
 import { StatusBadge } from "@/components/Badges";
 import { GraphLinkButton } from "@/components/GraphLinkButton";
+import { Avatar } from "@/components/Avatar";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import type { Developer, KnownTechnology, WorkedOnProject } from "@/types/graph";
 
 interface DeveloperDetail {
@@ -27,14 +29,20 @@ export default function DeveloperDetailPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">{developer.name}</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {developer.role} &middot; {developer.experienceYears} years experience
-          </p>
+      <div>
+        <Breadcrumbs items={[{ label: "Explorer", href: "/explorer?type=developers" }, { label: developer.name }]} />
+        <div className="mt-2 flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <Avatar name={developer.name} />
+            <div>
+              <h1 className="text-xl font-semibold text-slate-900">{developer.name}</h1>
+              <p className="mt-0.5 text-sm text-slate-500">
+                {developer.role} &middot; {developer.experienceYears} years experience
+              </p>
+            </div>
+          </div>
+          <GraphLinkButton entityType="Developer" id={developer.id} />
         </div>
-        <GraphLinkButton entityType="Developer" id={developer.id} />
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
