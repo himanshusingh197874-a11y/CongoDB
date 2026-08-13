@@ -9,6 +9,8 @@ import { StatusBadge } from "@/components/Badges";
 import { GraphLinkButton } from "@/components/GraphLinkButton";
 import { Avatar } from "@/components/Avatar";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { SectionHeader } from "@/components/SectionHeader";
+import { ProficiencyMeter } from "@/components/ProficiencyMeter";
 import type { Developer, KnownTechnology, WorkedOnProject } from "@/types/graph";
 
 interface DeveloperDetail {
@@ -35,7 +37,7 @@ export default function DeveloperDetailPage({ params }: { params: Promise<{ id: 
           <div className="flex items-center gap-3">
             <Avatar name={developer.name} />
             <div>
-              <h1 className="text-xl font-semibold text-slate-900">{developer.name}</h1>
+              <h1 className="font-heading text-xl font-semibold text-slate-900">{developer.name}</h1>
               <p className="mt-0.5 text-sm text-slate-500">
                 {developer.role} &middot; {developer.experienceYears} years experience
               </p>
@@ -47,11 +49,8 @@ export default function DeveloperDetailPage({ params }: { params: Promise<{ id: 
 
       <div className="grid gap-6 sm:grid-cols-2">
         <section>
-          <div className="flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-slate-400" />
-            <h2 className="text-sm font-semibold text-slate-900">Known technologies</h2>
-          </div>
-          <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <SectionHeader icon={Cpu}>Technologies &amp; proficiency</SectionHeader>
+          <div className="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
             {technologies.length === 0 && (
               <div className="p-6">
                 <EmptyState title="No technologies recorded" />
@@ -63,20 +62,18 @@ export default function DeveloperDetailPage({ params }: { params: Promise<{ id: 
                   <p className="text-sm font-medium text-slate-900">{t.name}</p>
                   <p className="text-xs text-slate-500">{t.category}</p>
                 </div>
-                <span className="font-mono text-xs text-slate-400">
-                  {t.proficiency}/5 &middot; {t.yearsExperience} yrs
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs text-slate-400">{t.yearsExperience} yrs</span>
+                  <ProficiencyMeter proficiency={t.proficiency} />
+                </div>
               </div>
             ))}
           </div>
         </section>
 
         <section>
-          <div className="flex items-center gap-2">
-            <FolderKanban className="h-4 w-4 text-slate-400" />
-            <h2 className="text-sm font-semibold text-slate-900">Projects</h2>
-          </div>
-          <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <SectionHeader icon={FolderKanban}>Project history</SectionHeader>
+          <div className="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
             {projects.length === 0 && (
               <div className="p-6">
                 <EmptyState title="No projects recorded" />

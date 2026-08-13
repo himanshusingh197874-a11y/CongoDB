@@ -40,7 +40,7 @@ export default function ImpactPage({ params }: { params: Promise<{ id: string }>
       ) : (
         <div className="space-y-4">
           {projects.map(({ project, repositories, openIssues }) => (
-            <div key={project.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div key={project.id} className="rounded-lg border border-slate-200 bg-white p-4">
               <div className="flex items-center justify-between">
                 <Link href={`/projects/${project.id}`} className="text-sm font-semibold text-slate-900 hover:text-violet-700 hover:underline">
                   {project.name}
@@ -53,7 +53,7 @@ export default function ImpactPage({ params }: { params: Promise<{ id: string }>
               {repositories.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {repositories.map((r) => (
-                    <span key={r.id} className="rounded-full border border-slate-200 px-2 py-0.5 font-mono text-xs text-slate-600">
+                    <span key={r.id} className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">
                       {r.name}
                     </span>
                   ))}
@@ -66,7 +66,7 @@ export default function ImpactPage({ params }: { params: Promise<{ id: string }>
                     <Link
                       key={i.id}
                       href={`/issues/${i.id}`}
-                      className="flex items-center justify-between rounded-lg px-2 py-1 transition-colors hover:bg-slate-50"
+                      className="flex items-center justify-between rounded px-2 py-1 transition-colors hover:bg-slate-50"
                     >
                       <span className="text-sm text-slate-700">{i.title}</span>
                       <SeverityBadge severity={i.severity} />

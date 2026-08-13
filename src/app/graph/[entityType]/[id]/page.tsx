@@ -30,14 +30,13 @@ function nodeStyle(label: string, isCenter: boolean): CSSProperties {
     background: isCenter ? "#0f172a" : "#ffffff",
     color: isCenter ? "#ffffff" : "#0f172a",
     border: `2px solid ${LABEL_COLORS[label] ?? "#94a3b8"}`,
-    borderRadius: 10,
+    borderRadius: 8,
     padding: 8,
     fontSize: 12,
     fontFamily: "var(--font-sans)",
     whiteSpace: "pre-line",
     textAlign: "center",
     width: 140,
-    boxShadow: "0 1px 2px rgba(15, 23, 42, 0.08)",
   };
 }
 
@@ -108,7 +107,7 @@ export default function GraphViewPage({ params }: { params: Promise<{ entityType
         <div className="mt-2 flex items-center gap-2">
           <Waypoints className="h-5 w-5 text-violet-600" />
           <div>
-            <h1 className="text-xl font-semibold text-slate-900">{data.center.name}</h1>
+            <h1 className="font-heading text-xl font-semibold text-slate-900">{data.center.name}</h1>
             <p className="text-sm text-slate-500">Direct relationships for this {data.center.label.toLowerCase()}</p>
           </div>
         </div>
@@ -126,7 +125,7 @@ export default function GraphViewPage({ params }: { params: Promise<{ entityType
               </span>
             ))}
           </div>
-          <div className="h-140 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="h-140 rounded-lg border border-slate-200 bg-white">
             <ReactFlow nodes={flow.nodes} edges={flow.edges} fitView proOptions={{ hideAttribution: true }}>
               <Background color="#e2e8f0" />
               <Controls showInteractive={false} />

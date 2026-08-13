@@ -8,6 +8,7 @@ import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
 import { SeverityBadge, StatusBadge } from "@/components/Badges";
 import { GraphLinkButton } from "@/components/GraphLinkButton";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { SectionHeader } from "@/components/SectionHeader";
 import type { Issue, Project, Repository, Technology } from "@/types/graph";
 
 interface ProjectDetail {
@@ -34,7 +35,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         <div className="mt-2 flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold text-slate-900">{project.name}</h1>
+              <h1 className="font-heading text-xl font-semibold text-slate-900">{project.name}</h1>
               <StatusBadge status={project.status} />
             </div>
             <p className="mt-1 text-sm text-slate-500">{project.description}</p>
@@ -45,17 +46,14 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
       <div className="grid gap-6 sm:grid-cols-2">
         <section>
-          <div className="flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-slate-400" />
-            <h2 className="text-sm font-semibold text-slate-900">Technologies</h2>
-          </div>
+          <SectionHeader icon={Cpu}>Technologies</SectionHeader>
           <div className="mt-3 flex flex-wrap gap-2">
             {technologies.length === 0 && <EmptyState title="No technologies recorded" />}
             {technologies.map((t) => (
               <Link
                 key={t.id}
                 href={`/impact/${t.id}`}
-                className="rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-xs text-slate-700 shadow-sm transition-colors hover:border-violet-300 hover:text-violet-700"
+                className="rounded bg-violet-50 px-2.5 py-1 font-mono text-xs text-violet-700 transition-colors hover:bg-violet-100"
               >
                 {t.name}
               </Link>
@@ -64,11 +62,8 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         </section>
 
         <section>
-          <div className="flex items-center gap-2">
-            <FolderGit2 className="h-4 w-4 text-slate-400" />
-            <h2 className="text-sm font-semibold text-slate-900">Repositories</h2>
-          </div>
-          <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <SectionHeader icon={FolderGit2}>Repositories</SectionHeader>
+          <div className="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
             {repositories.length === 0 && (
               <div className="p-6">
                 <EmptyState title="No repositories recorded" />
@@ -91,11 +86,8 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       </div>
 
       <section>
-        <div className="flex items-center gap-2">
-          <Bug className="h-4 w-4 text-slate-400" />
-          <h2 className="text-sm font-semibold text-slate-900">Issues</h2>
-        </div>
-        <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <SectionHeader icon={Bug}>Issues</SectionHeader>
+        <div className="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
           {issues.length === 0 && (
             <div className="p-6">
               <EmptyState title="No issues recorded" />

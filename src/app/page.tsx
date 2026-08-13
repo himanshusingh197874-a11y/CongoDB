@@ -5,6 +5,7 @@ import { Users, FolderKanban, Cpu, FolderGit2, CircleAlert, Flame } from "lucide
 import { useFetch } from "@/lib/useFetch";
 import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
 import { SeverityBadge } from "@/components/Badges";
+import { SectionHeader } from "@/components/SectionHeader";
 import type { DashboardStats } from "@/lib/queries/stats";
 
 const TILES: { key: keyof DashboardStats; label: string; icon: typeof Users }[] = [
@@ -21,7 +22,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Dashboard</h1>
+        <h1 className="font-heading text-xl font-semibold text-slate-900">Dashboard</h1>
         <p className="mt-1 text-sm text-slate-500">
           A snapshot of the org&apos;s projects, technologies, and open work.
         </p>
@@ -38,12 +39,12 @@ export default function DashboardPage() {
               return (
                 <div
                   key={tile.key}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                  className="rounded-lg border border-slate-200 bg-white p-4"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50">
+                  <div className="flex h-8 w-8 items-center justify-center rounded bg-violet-50">
                     <Icon className="h-4 w-4 text-violet-600" />
                   </div>
-                  <p className="mt-3 text-2xl font-semibold text-slate-900">{data[tile.key] as number}</p>
+                  <p className="mt-3 font-mono text-2xl font-semibold text-slate-900">{data[tile.key] as number}</p>
                   <p className="mt-0.5 text-xs text-slate-500">{tile.label}</p>
                 </div>
               );
@@ -51,11 +52,8 @@ export default function DashboardPage() {
           </div>
 
           <div>
-            <div className="flex items-center gap-2">
-              <Flame className="h-4 w-4 text-red-500" />
-              <h2 className="text-sm font-semibold text-slate-900">High-priority open issues</h2>
-            </div>
-            <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
+            <SectionHeader icon={Flame}>High-priority open issues</SectionHeader>
+            <div className="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
               {data.criticalOpenIssues.length === 0 && (
                 <div className="p-6">
                   <EmptyState title="No high-priority issues right now" />

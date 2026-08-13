@@ -8,6 +8,8 @@ import { LoadingState, ErrorState, EmptyState } from "@/components/StateViews";
 import { SeverityBadge, StatusBadge } from "@/components/Badges";
 import { Avatar } from "@/components/Avatar";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { GraphLinkButton } from "@/components/GraphLinkButton";
+import { SectionHeader } from "@/components/SectionHeader";
 import type { Issue, Project } from "@/types/graph";
 import type { RankedExpert } from "@/lib/queries/experts";
 
@@ -37,27 +39,29 @@ export default function IssueDetailPage({ params }: { params: Promise<{ id: stri
             { label: issue.title },
           ]}
         />
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-semibold text-slate-900">{issue.title}</h1>
-          <StatusBadge status={issue.status} />
-          <SeverityBadge severity={issue.severity} />
+        <div className="mt-2 flex items-start justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-heading text-xl font-semibold text-slate-900">{issue.title}</h1>
+              <StatusBadge status={issue.status} />
+              <SeverityBadge severity={issue.severity} />
+            </div>
+            <p className="mt-1 text-sm text-slate-500">{issue.description}</p>
+            <p className="mt-2 text-sm text-slate-500">
+              On{" "}
+              <Link href={`/projects/${project.id}`} className="font-medium text-slate-700 hover:text-violet-700 hover:underline">
+                {project.name}
+              </Link>{" "}
+              &middot; reported {issue.reportedAt}
+            </p>
+          </div>
+          <GraphLinkButton entityType="Issue" id={issue.id} />
         </div>
-        <p className="mt-1 text-sm text-slate-500">{issue.description}</p>
-        <p className="mt-2 text-sm text-slate-500">
-          On{" "}
-          <Link href={`/projects/${project.id}`} className="font-medium text-slate-700 hover:text-violet-700 hover:underline">
-            {project.name}
-          </Link>{" "}
-          &middot; reported {issue.reportedAt}
-        </p>
       </div>
 
       <section>
-        <div className="flex items-center gap-2">
-          <UserSearch className="h-4 w-4 text-slate-400" />
-          <h2 className="text-sm font-semibold text-slate-900">Relevant developers</h2>
-        </div>
-        <p className="mt-1 text-xs text-slate-500">
+        <SectionHeader icon={UserSearch}>Relevant developers</SectionHeader>
+        <p className="mt-2 text-xs text-slate-500">
           Ranked by proficiency in the technologies this project uses. Developers not currently staffed on{" "}
           {project.name} are flagged &mdash; they may still be worth pulling in.
         </p>
@@ -70,7 +74,7 @@ export default function IssueDetailPage({ params }: { params: Promise<{ id: stri
             />
           </div>
         ) : (
-          <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
             {experts.map((expert, i) => (
               <Link
                 key={expert.id}
@@ -86,7 +90,7 @@ export default function IssueDetailPage({ params }: { params: Promise<{ id: stri
                 </div>
                 <div className="flex items-center gap-2">
                   {!expert.onProject && (
-                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200">
+                    <span className="rounded bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200">
                       not on project
                     </span>
                   )}
