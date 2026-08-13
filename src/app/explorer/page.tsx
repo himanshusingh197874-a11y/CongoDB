@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { useFetch } from "@/lib/useFetch";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
@@ -18,11 +18,14 @@ function isEntityKind(value: string | null): value is EntityKind {
 }
 
 function ExplorerContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const typeParam = searchParams.get("type");
-  const [kind, setKind] = useState<EntityKind>(isEntityKind(typeParam) ? typeParam : "developers");
+  // derived from the URL, not local state, so it stays in sync whether the
+  // tab changes via the in-page tabs below or a sidebar "Browse" link
+  const kind: EntityKind = isEntityKind(typeParam) ? typeParam : "developers";
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebouncedValue(search, 250);
+  const debouncedSearch = useDebouncedValue(search, 250, kind);
 
   const url = `/api/${kind}${debouncedSearch ? `?search=${encodeURIComponent(debouncedSearch)}` : ""}`;
   const { data, loading, error, retry } = useFetch<Developer[] | Project[] | Technology[] | IssueListItem[]>(url);
@@ -30,23 +33,25 @@ function ExplorerContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Explorer</h1>
+        <h1 className="font-heading text-xl font-semibold text-slate-900">Explorer</h1>
         <p className="mt-1 text-sm text-slate-500">Browse developers, projects, technologies, and issues.</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
+        <div role="tablist" aria-label="Entity type" className="flex gap-1 rounded-lg bg-slate-100 p-1">
           {ENTITY_TYPES.map((tab) => {
             const Icon = tab.icon;
             const active = kind === tab.key;
             return (
               <button
                 key={tab.key}
+                role="tab"
+                aria-selected={active}
                 onClick={() => {
-                  setKind(tab.key);
                   setSearch("");
+                  router.push(`/explorer?type=${tab.key}`);
                 }}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
                   active ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"
                 }`}
               >
@@ -62,7 +67,8 @@ function ExplorerContent() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={`Search ${kind}...`}
-            className="w-64 rounded-lg border border-slate-300 py-1.5 pl-8 pr-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-1 focus:ring-violet-400"
+            aria-label={`Search ${kind}`}
+            className="w-64 rounded border border-slate-300 py-1.5 pl-8 pr-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-1 focus:ring-violet-400"
           />
         </div>
       </div>
@@ -75,7 +81,7 @@ function ExplorerContent() {
       )}
 
       {data && data.length > 0 && (
-        <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
           {kind === "developers" &&
             (data as Developer[]).map((d) => (
               <Link key={d.id} href={entityDetailHref(kind, d.id)} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50">
